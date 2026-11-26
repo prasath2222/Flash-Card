@@ -5,6 +5,7 @@ import { fileURLToPath } from "url";
 import fs from "fs";
 import crypto from "crypto";
 import zlib from "zlib";
+import { GoogleGenAI } from "@google/genai";
 import { initializeApp, getApps } from "firebase/app";
 import { getFirestore, doc, getDoc, setDoc, deleteDoc } from "firebase/firestore";
 
@@ -716,34 +717,74 @@ async function startServer() {
 
   app.get("/api/tts", async (req, res) => {
     try {
-      const text = String(req.query.text || req.query.q || "").trim().slice(0, 200);
+      const text = String(req.query.text || req.query.q || "").trim().slice(0, 300);
       const rawLang = String(req.query.lang || "en").trim().toLowerCase();
       if (!text) {
         return res.status(400).end();
       }
-      // Strictly native languages: Spanish (es), Hindi (hi), English (en)
-      const tl = rawLang.startsWith("es")
-        ? "es"
-        : rawLang.startsWith("hi")
-        ? "hi"
-        : "en";
-
+      const tl = rawLang.startsWith("es") ? "es" : rawLang.startsWith("hi") ? "hi" : "en";
       const spokenQuery = tl === "hi" ? romanHindiToDevanagari(text) : text;
       const cacheKey = `${tl}:${spokenQuery}`;
+
       if (ttsAudioCache.has(cacheKey)) {
         const cached = ttsAudioCache.get(cacheKey)!;
-        res.setHeader("Content-Type", "audio/mpeg");
+        res.setHeader("Content-Type", tl === "hi" ? "audio/wav" : "audio/mpeg");
         res.setHeader("Cache-Control", "public, max-age=86400");
         return res.status(200).send(cached);
       }
 
+      const apiKey = process.env.GEMINI_API_KEY;
+      if (apiKey) {
+        try {
+          const ai = new GoogleGenAI({ apiKey, httpOptions: { headers: { "User-Agent": "aistudio-build" } } });
+          const response = await ai.models.generateContent({
+            model: "gemini-3.8-flash-lite-tts",
+            contents: [{ role: "user", parts: [{ text: `Say clearly in ${tl === "hi" ? "Hindi" : tl === "es" ? "Spanish" : "English"}: ${spokenQuery}` }] }],
+            config: {
+              responseModalities: ["AUDIO"],
+              speechConfig: {
+                voiceConfig: {
+                  prebuiltVoiceConfig: { voiceName: "Kore" }
+                }
+              }
+            }
+          });
+          const cand = response.candidates?.[0];
+          const parts = cand?.content?.parts || [];
+          for (const p of parts) {
+            if (p.inlineData && p.inlineData.data) {
+              const audioBuf = Buffer.from(p.inlineData.data, "base64");
+              if (audioBuf.length > 100) {
+                if (ttsAudioCache.size > 2000) {
+                  const firstKey = ttsAudioCache.keys().next().value;
+                  if (firstKey) ttsAudioCache.delete(firstKey);
+                }
+                ttsAudioCache.set(cacheKey, audioBuf);
+                res.setHeader("Content-Type", "audio/wav");
+                res.setHeader("Cache-Control", "public, max-age=86400");
+                return res.status(200).send(audioBuf);
+              }
+            }
+          }
+        } catch (e) {}
+      }
+
       const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=${encodeURIComponent(tl)}&client=tw-ob&q=${encodeURIComponent(spokenQuery)}`;
-      const upstream = await fetch(ttsUrl, {
+      let upstream = await fetch(ttsUrl, {
         headers: {
           "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
           "Referer": "https://translate.google.com/"
         }
       });
+      if (!upstream.ok) {
+        const fallbackUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=${encodeURIComponent(tl)}&client=gtx&q=${encodeURIComponent(spokenQuery)}`;
+        upstream = await fetch(fallbackUrl, {
+          headers: {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+            "Referer": "https://translate.google.com/"
+          }
+        });
+      }
       if (!upstream.ok) {
         return res.status(upstream.status).end();
       }
@@ -759,6 +800,50 @@ async function startServer() {
       return res.status(200).send(buf);
     } catch (e) {
       return res.status(502).end();
+    }
+  });
+
+  app.post("/api/transcribe", async (req, res) => {
+    try {
+      const { audioBase64, mimeType, lang } = req.body || {};
+      if (!audioBase64) {
+        return res.status(400).json({ ok: false, error: "Missing audio data" });
+      }
+      const apiKey = process.env.GEMINI_API_KEY;
+      if (!apiKey) {
+        return res.status(503).json({ ok: false, error: "Gemini API key not configured on server" });
+      }
+      const ai = new GoogleGenAI({ apiKey, httpOptions: { headers: { "User-Agent": "aistudio-build" } } });
+      const targetLang = String(lang || "en").toLowerCase();
+      let prompt = "Transcribe the exact speech audio accurately into text.";
+      if (targetLang.startsWith("es")) prompt = "Transcribe the Spanish speech audio accurately in Spanish text.";
+      else if (targetLang.startsWith("hi")) prompt = "Transcribe the Hindi or Hinglish speech audio accurately into romanized Hinglish text.";
+
+      const response = await ai.models.generateContent({
+        model: "gemini-2.5-flash",
+        contents: [
+          {
+            role: "user",
+            parts: [
+              { text: prompt },
+              {
+                inlineData: {
+                  mimeType: mimeType || "audio/webm",
+                  data: audioBase64
+                }
+              }
+            ]
+          }
+        ]
+      });
+      const transcript = String(response.text || "").trim();
+      let devanagari = "";
+      if (targetLang.startsWith("hi")) {
+        devanagari = romanHindiToDevanagari(transcript);
+      }
+      return res.json({ ok: true, text: transcript, devanagari });
+    } catch (err: any) {
+      return res.status(500).json({ ok: false, error: err?.message || "Transcription failed" });
     }
   });
 

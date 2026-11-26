@@ -1,7 +1,9 @@
 {
   "name": "Remix Remix Sequential Multilingual Flashcards",
   "description": "Mobile-first sequential flashcard reader and sliding deck featuring English, Spanish, Hindi, and pure native Tamil script.",
-  "requestFramePermissions": [],
+  "requestFramePermissions": [
+    "microphone"
+  ],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
   ]
