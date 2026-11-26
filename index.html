@@ -5648,8 +5648,8 @@
         }
         .flashcard-top-nav .top-nav-row-2 {
           display: grid !important;
-          grid-template-columns: repeat(5, 1fr) !important;
-          gap: 6px !important;
+          grid-template-columns: repeat(3, 1fr) !important;
+          gap: 8px !important;
           width: 100% !important;
         }
         .flashcard-top-nav .top-nav-row-2 button,
@@ -10528,12 +10528,7 @@
                   <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/>
                 </svg>
               </button>
-              <button type="button" class="reset-deck-btn duo-btn-3d" id="btn-reset-deck" title="Reset or Restore Current Section" aria-label="Reset Section">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
-                  <path d="M3 3v5h5"/>
-                </svg>
-              </button>
+
               <button class="shuffle-btn duo-btn-3d" id="btn-shuffle" title="Shuffle cards" aria-label="Shuffle cards">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.6-8.6c.8-1.1 2-1.7 3.3-1.7H22"/>
@@ -15303,7 +15298,21 @@ var tier2501DeckCards = split8DeckCards;
 
         if (timeSinceLastClick > 30 && timeSinceLastClick < 420 && clickDist < 55) {
           lastMouseClickTime = 0;
-          flipCard();
+          if (isFlipped) {
+            isFlipped = false;
+            if (window.cardSpring && typeof window.cardSpring.flip === "function") {
+              window.cardSpring.flip(cardWrapper, false, {
+                onUpdate: () => {},
+                onComplete: () => { cardWrapper.classList.remove("flipped"); }
+              });
+            } else {
+              cardWrapper.classList.remove("flipped");
+              setCardTransform("rotateY(0deg)");
+            }
+            if (typeof cardAudio !== "undefined" && cardAudio.playCardFlip) {
+              cardAudio.playCardFlip(true);
+            }
+          }
           if (typeof playHapticTick === "function") playHapticTick(620, "triangle", 0.04);
         } else {
           lastMouseClickTime = now;
@@ -15323,7 +15332,18 @@ var tier2501DeckCards = split8DeckCards;
         const now = Date.now();
         if (now - lastFlipTimestamp > 280) {
           lastMouseClickTime = 0;
-          flipCard();
+          if (isFlipped) {
+            isFlipped = false;
+            if (window.cardSpring && typeof window.cardSpring.flip === "function") {
+              window.cardSpring.flip(cardWrapper, false, {
+                onUpdate: () => {},
+                onComplete: () => { cardWrapper.classList.remove("flipped"); }
+              });
+            } else {
+              cardWrapper.classList.remove("flipped");
+              setCardTransform("rotateY(0deg)");
+            }
+          }
         }
       });
 
