@@ -8157,107 +8157,144 @@
         padding: 4px 0 6px !important;
         gap: 8px !important;
         width: 100% !important;
+        max-width: 480px !important;
+        margin: 0 auto !important;
         box-sizing: border-box !important;
-        overflow: hidden !important;
+        overflow: visible !important;
       }
 
       body.in-flashcard-mode #screen-flashcard .top-nav-main {
         display: flex !important;
-        align-items: center !important;
-        justify-content: space-between !important;
-        gap: 6px !important;
-        flex-wrap: nowrap !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 8px !important;
         width: 100% !important;
+        padding: 0 !important;
         box-sizing: border-box !important;
-        overflow: hidden !important;
+        overflow: visible !important;
       }
 
-      body.in-flashcard-mode #screen-flashcard .breadcrumb-back-btn {
-        padding: 6px 10px !important;
-        height: 32px !important;
-        min-width: 32px !important;
+      body.in-flashcard-mode #screen-flashcard .top-nav-row-1 {
+        display: grid !important;
+        grid-template-columns: 1fr auto 1fr !important;
+        align-items: center !important;
+        width: 100% !important;
+        gap: 8px !important;
+        box-sizing: border-box !important;
+      }
+
+      body.in-flashcard-mode #screen-flashcard .top-nav-row-1 .breadcrumb-back-btn {
+        justify-self: start !important;
+        padding: 0 12px !important;
+        height: 36px !important;
+        min-width: 36px !important;
         font-size: 0.8rem !important;
         font-weight: 800 !important;
-        border-radius: 10px !important;
+        border-radius: 11px !important;
         flex-shrink: 0 !important;
-        background: rgba(255, 255, 255, 0.08) !important;
-        border: 1px solid rgba(255, 255, 255, 0.16) !important;
-        color: #f1f5f9 !important;
-        box-sizing: border-box !important;
-      }
-
-      body.in-flashcard-mode #screen-flashcard .top-nav-center-group {
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        gap: 5px !important;
-        flex: 1 1 auto !important;
-        min-width: 0 !important;
-        overflow: hidden !important;
-      }
-
-      body.in-flashcard-mode #screen-flashcard .counter-display {
-        display: inline-flex !important;
-        align-items: center !important;
-        gap: 3px !important;
-        padding: 4px 8px !important;
-        height: 28px !important;
-        border-radius: 999px !important;
-        background: rgba(15, 23, 42, 0.85) !important;
-        border: 1px solid rgba(56, 189, 248, 0.35) !important;
-        font-size: 0.78rem !important;
-        font-weight: 800 !important;
-        white-space: nowrap !important;
-        flex-shrink: 0 !important;
-        box-sizing: border-box !important;
-      }
-
-      body.in-flashcard-mode #screen-flashcard .top-category-pill {
-        display: inline-flex !important;
-        align-items: center !important;
-        gap: 3px !important;
-        padding: 4px 8px !important;
-        height: 28px !important;
-        border-radius: 999px !important;
-        background: rgba(16, 185, 129, 0.14) !important;
-        border: 1px solid rgba(16, 185, 129, 0.35) !important;
-        font-size: 0.76rem !important;
-        font-weight: 800 !important;
-        white-space: nowrap !important;
-        flex-shrink: 0 !important;
-        box-sizing: border-box !important;
-      }
-
-      body.in-flashcard-mode #screen-flashcard .top-nav-actions {
-        display: flex !important;
-        align-items: center !important;
-        gap: 5px !important;
-        flex-shrink: 0 !important;
-      }
-
-      body.in-flashcard-mode #screen-flashcard .top-nav-actions button,
-      body.in-flashcard-mode #screen-flashcard .deck-upload-nav-btn,
-      body.in-flashcard-mode #screen-flashcard .reset-deck-btn,
-      body.in-flashcard-mode #screen-flashcard .shuffle-btn,
-      body.in-flashcard-mode #screen-flashcard .flashcard-settings-btn {
-        width: 32px !important;
-        height: 32px !important;
-        min-width: 32px !important;
-        min-height: 32px !important;
-        max-width: 32px !important;
-        max-height: 32px !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        border-radius: 10px !important;
-        display: inline-flex !important;
-        align-items: center !important;
-        justify-content: center !important;
         background: rgba(255, 255, 255, 0.08) !important;
         border: 1px solid rgba(255, 255, 255, 0.16) !important;
         box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35) !important;
         color: #f1f5f9 !important;
         box-sizing: border-box !important;
-        flex-shrink: 0 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 5px !important;
+      }
+
+      body.in-flashcard-mode #screen-flashcard .top-nav-row-1 .counter-display {
+        justify-self: center !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 4px !important;
+        padding: 4px 12px !important;
+        height: 32px !important;
+        border-radius: 999px !important;
+        background: rgba(15, 23, 42, 0.9) !important;
+        border: 1px solid rgba(56, 189, 248, 0.4) !important;
+        font-size: 0.82rem !important;
+        font-weight: 800 !important;
+        font-variant-numeric: tabular-nums !important;
+        white-space: nowrap !important;
+        box-sizing: border-box !important;
+      }
+
+      body.in-flashcard-mode #screen-flashcard .top-nav-row-1 .top-category-pill {
+        justify-self: end !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 4px !important;
+        padding: 4px 10px !important;
+        height: 32px !important;
+        border-radius: 999px !important;
+        background: rgba(16, 185, 129, 0.14) !important;
+        border: 1px solid rgba(16, 185, 129, 0.4) !important;
+        font-size: 0.78rem !important;
+        font-weight: 800 !important;
+        font-variant-numeric: tabular-nums !important;
+        white-space: nowrap !important;
+        box-sizing: border-box !important;
+      }
+
+      body.in-flashcard-mode #screen-flashcard .top-nav-row-2,
+      body.in-flashcard-mode #screen-flashcard .top-nav-actions {
+        display: grid !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        align-items: center !important;
+        gap: 8px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+      }
+
+      body.in-flashcard-mode #screen-flashcard .top-nav-row-2 button,
+      body.in-flashcard-mode #screen-flashcard .top-nav-actions button,
+      body.in-flashcard-mode #screen-flashcard .top-section-grid-btn,
+      body.in-flashcard-mode #screen-flashcard .shuffle-btn,
+      body.in-flashcard-mode #screen-flashcard .flashcard-settings-btn,
+      body.in-flashcard-mode #screen-flashcard #btn-flashcard-search {
+        width: 100% !important;
+        height: 36px !important;
+        min-width: 0 !important;
+        min-height: 36px !important;
+        max-width: none !important;
+        max-height: 36px !important;
+        padding: 0 6px !important;
+        margin: 0 !important;
+        border-radius: 10px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 5px !important;
+        background: rgba(255, 255, 255, 0.07) !important;
+        border: 1px solid rgba(255, 255, 255, 0.15) !important;
+        box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35) !important;
+        color: #e2e8f0 !important;
+        font-size: 0.72rem !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.01em !important;
+        white-space: nowrap !important;
+        box-sizing: border-box !important;
+        cursor: pointer !important;
+      }
+
+      body.in-flashcard-mode #screen-flashcard .top-nav-row-2 .top-nav-btn-label {
+        display: inline !important;
+        line-height: 1 !important;
+      }
+
+      body.in-flashcard-mode #screen-flashcard #btn-top-section-grid {
+        background: rgba(56, 189, 248, 0.12) !important;
+        border-color: rgba(56, 189, 248, 0.32) !important;
+        color: #7dd3fc !important;
+      }
+
+      body.in-flashcard-mode #screen-flashcard #btn-flashcard-search {
+        background: rgba(56, 189, 248, 0.12) !important;
+        border-color: rgba(56, 189, 248, 0.32) !important;
+        color: #7dd3fc !important;
       }
 
       body.in-flashcard-mode #screen-flashcard .shuffle-btn.active {
@@ -9388,39 +9425,49 @@
         background-color: #ffffff;
       }
 
-      /* Ensure Flashcard Top Bar never clips #btn-flashcard-settings on narrow phones */
+      /* Ensure Flashcard Top Bar is razor-aligned edge-to-edge on narrow phones */
       @media (max-width: 600px) {
         body.in-flashcard-mode #screen-flashcard .top-nav-main {
-          gap: 4px !important;
+          gap: 7px !important;
         }
-        body.in-flashcard-mode #screen-flashcard .top-nav-center-group {
-          gap: 4px !important;
+        body.in-flashcard-mode #screen-flashcard .top-nav-row-1 .breadcrumb-back-btn {
+          width: 36px !important;
+          padding: 0 !important;
         }
-        body.in-flashcard-mode #screen-flashcard .counter-display,
-        body.in-flashcard-mode #screen-flashcard .top-category-pill {
-          padding: 3px 6px !important;
-          height: 26px !important;
-          font-size: 0.72rem !important;
+        body.in-flashcard-mode #screen-flashcard .top-nav-row-1 .breadcrumb-back-btn .back-btn-label {
+          display: none !important;
         }
-        body.in-flashcard-mode #screen-flashcard .top-section-grid-btn {
-          width: 28px !important;
-          height: 26px !important;
-          min-width: 28px !important;
-          min-height: 26px !important;
-        }
-        body.in-flashcard-mode #screen-flashcard .top-nav-actions {
-          gap: 4px !important;
-        }
-        body.in-flashcard-mode #screen-flashcard .top-nav-actions button,
-        body.in-flashcard-mode #screen-flashcard .reset-deck-btn,
-        body.in-flashcard-mode #screen-flashcard .shuffle-btn,
-        body.in-flashcard-mode #screen-flashcard .flashcard-settings-btn {
-          width: 30px !important;
+        body.in-flashcard-mode #screen-flashcard .top-nav-row-1 .counter-display {
+          padding: 4px 11px !important;
           height: 30px !important;
-          min-width: 30px !important;
-          min-height: 30px !important;
-          max-width: 30px !important;
-          max-height: 30px !important;
+          font-size: 0.78rem !important;
+        }
+        body.in-flashcard-mode #screen-flashcard .top-nav-row-1 .top-category-pill {
+          padding: 4px 9px !important;
+          height: 30px !important;
+          font-size: 0.75rem !important;
+        }
+        body.in-flashcard-mode #screen-flashcard .top-nav-row-2,
+        body.in-flashcard-mode #screen-flashcard .top-nav-actions {
+          display: grid !important;
+          grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+          gap: 7px !important;
+          width: 100% !important;
+        }
+        body.in-flashcard-mode #screen-flashcard .top-nav-row-2 button,
+        body.in-flashcard-mode #screen-flashcard .top-nav-actions button,
+        body.in-flashcard-mode #screen-flashcard .top-section-grid-btn,
+        body.in-flashcard-mode #screen-flashcard .shuffle-btn,
+        body.in-flashcard-mode #screen-flashcard .flashcard-settings-btn,
+        body.in-flashcard-mode #screen-flashcard #btn-flashcard-search {
+          width: 100% !important;
+          height: 36px !important;
+          min-width: 0 !important;
+          min-height: 36px !important;
+          max-width: none !important;
+          max-height: 36px !important;
+          font-size: 0.69rem !important;
+          gap: 4px !important;
         }
       }
 
@@ -10472,82 +10519,79 @@
         <!-- Modern Clean Flashcard Header -->
         <header class="flashcard-top-nav">
           <div class="top-nav-main">
-            <!-- Row 1: Back, Counter, Streak, Learned Pill, Grid -->
-            <div class="top-nav-row-1">
-              <button class="breadcrumb-back-btn duo-btn-3d" id="btn-breadcrumb-back" title="Back to Decks" aria-label="Back to Decks">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <!-- Row 1: Back (Left) · Counter (Center) · Learned Pill (Right) -->
+            <div class="top-nav-row-1" style="display: flex; align-items: center; justify-content: space-between; gap: 4px; width: 100%;">
+              <button class="breadcrumb-back-btn duo-btn-3d" id="btn-breadcrumb-back" title="Back to Decks" aria-label="Back to Decks" style="height: 24px; padding: 0 6px; font-size: 0.7rem; border-radius: 6px; display: inline-flex; align-items: center; gap: 2px;">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
                   <polyline points="15 18 9 12 15 6"/>
                 </svg>
                 <span class="back-btn-label">Decks</span>
               </button>
 
-              <div class="top-nav-center-group">
-                <div class="stat-badge-duo stat-badge-streak" id="flashcard-streak-badge" title="Daily Session Streak" style="display: none !important;">
-                  <span class="streak-flame-icon">🔥</span>
-                  <span><strong id="flashcard-streak-count">1</strong></span>
-                </div>
-                <div class="counter-display" title="Current Card / Total Active Cards in Deck">
-                  <span class="current-num" id="card-counter-current">1</span>
-                  <span class="counter-divider">/</span>
-                  <span class="total-num" id="card-counter-total">200</span>
-                </div>
-                <span class="top-category-pill" id="current-category" title="Tap to open Section Seat Grid (Learned / Learning)" style="cursor: pointer;">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
-                    <polyline points="20 6 9 17 4 12"></polyline>
-                  </svg>
-                  <span style="color: #34d399; font-weight: 800;"><strong id="flashcard-learned-3k-val">0</strong>/<span id="flashcard-deck-total-val">200</span></span>
-                </span>
-                <button type="button" class="top-section-grid-btn" id="btn-top-section-grid" title="Section Box Grid (Tap boxes to mark Learned · Hold box to jump to card)" aria-label="Open Section Box Grid">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="3" width="7" height="7" rx="1.5"/>
-                    <rect x="14" y="3" width="7" height="7" rx="1.5"/>
-                    <rect x="14" y="14" width="7" height="7" rx="1.5"/>
-                    <rect x="3" y="14" width="7" height="7" rx="1.5"/>
-                  </svg>
-                </button>
+              <div class="counter-display" title="Current Card / Total Active Cards in Deck" style="height: 24px; padding: 1px 8px; font-size: 0.72rem; border-radius: 999px;">
+                <span class="current-num" id="card-counter-current">1</span>
+                <span class="counter-divider">/</span>
+                <span class="total-num" id="card-counter-total">200</span>
+              </div>
+
+              <span class="top-category-pill" id="current-category" title="Tap to open Section Seat Grid (Learned / Learning)" style="cursor: pointer; height: 24px; padding: 1px 6px; font-size: 0.7rem; border-radius: 999px; display: inline-flex; align-items: center; gap: 2px;">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+                <span style="color: #34d399; font-weight: 800;"><strong id="flashcard-learned-3k-val">0</strong>/<span id="flashcard-deck-total-val">200</span></span>
+              </span>
+
+              <div class="stat-badge-duo stat-badge-streak" id="flashcard-streak-badge" title="Daily Session Streak" style="display: none !important;">
+                <span class="streak-flame-icon">🔥</span>
+                <span><strong id="flashcard-streak-count">1</strong></span>
               </div>
             </div>
 
-            <!-- Row 2: Search, Reset, Shuffle, Settings -->
-            <div class="top-nav-row-2 top-nav-actions">
-              <button type="button" class="duo-btn-3d" id="btn-flashcard-search" title="Search cards by word, #number, Hindi or Spanish (Ctrl+K or /)" aria-label="Search Cards">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            <!-- Row 2: 4 Equal Icon-Only Action Buttons (Grid, Search, Shuffle, Settings - Reset removed from top bar) -->
+            <div class="top-nav-row-2 top-nav-actions" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; width: 100%;">
+              <button type="button" class="top-section-grid-btn duo-btn-3d" id="btn-top-section-grid" title="Section Box Grid" aria-label="Open Section Box Grid" style="height: 24px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; padding: 0;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                  <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                  <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+                  <rect x="3" y="14" width="7" height="7" rx="1.5"/>
                 </svg>
-              </button>
-              <button type="button" class="duo-btn-3d deck-upload-nav-btn" id="btn-top-upload-deck" title="Switch Deck or Upload Custom Deck" aria-label="Switch or Upload Deck" style="display: none;">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                  <polyline points="17 8 12 3 7 8"/>
-                  <line x1="12" y1="3" x2="12" y2="15"/>
-                </svg>
-              </button>
-              <button type="button" class="reset-deck-btn duo-btn-3d" id="btn-top-undo-delete" title="Undo last deleted card" aria-label="Undo Delete" style="display: none !important;">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M9 14 4 9l5-5"/>
-                  <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/>
-                </svg>
+                <span class="top-nav-btn-label" style="display: none !important;">Grid</span>
               </button>
 
-              <button class="shuffle-btn duo-btn-3d" id="btn-shuffle" title="Shuffle cards" aria-label="Shuffle cards">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <button type="button" class="duo-btn-3d" id="btn-flashcard-search" title="Search cards (Ctrl+K or /)" aria-label="Search Cards" style="height: 24px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; padding: 0;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <span class="top-nav-btn-label" style="display: none !important;">Search</span>
+              </button>
+
+              <button type="button" class="shuffle-btn duo-btn-3d" id="btn-shuffle" title="Shuffle cards" aria-label="Shuffle cards" style="height: 24px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; padding: 0;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.6-8.6c.8-1.1 2-1.7 3.3-1.7H22"/>
                   <path d="m18 2 4 4-4 4"/>
                   <path d="M2 6h1.4c1.3 0 2.5.6 3.3 1.7l2 2.6"/>
                   <path d="M14.6 13.7l2.1 2.6c.8-1.1 2 1.7 3.3 1.7H22"/>
                   <path d="m18 20 4-4-4-4"/>
                 </svg>
+                <span class="top-nav-btn-label" style="display: none !important;">Shuffle</span>
               </button>
-              <button type="button" class="duo-btn-3d flashcard-settings-btn" id="btn-flashcard-settings" title="Settings & Audio Studio" aria-label="Settings">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+
+              <button type="button" class="duo-btn-3d flashcard-settings-btn" id="btn-flashcard-settings" title="Settings & Audio Studio" aria-label="Settings" style="height: 24px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; padding: 0;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                   <circle cx="12" cy="12" r="3"/>
-                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l.06-.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
                 </svg>
+                <span class="top-nav-btn-label" style="display: none !important;">Settings</span>
               </button>
+            </div>
+            <div style="display: none !important;" aria-hidden="true">
+              <button type="button" id="btn-top-upload-deck"></button>
+              <button type="button" id="btn-top-undo-delete"></button>
             </div>
           </div>
           <!-- Single Slim Progress Line -->
-          <div class="progress-track" style="height: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); width: 100%; overflow: hidden; margin-top: 6px;">
+          <div class="progress-track" style="height: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); width: 100%; overflow: hidden; margin-top: 2px;">
             <div class="progress-fill" id="progress-fill" style="height: 100%; background: linear-gradient(90deg, #38bdf8, #10b981); transition: width 0.25s ease;"></div>
           </div>
         </header>
@@ -13942,14 +13986,20 @@ var tier2501DeckCards = split8DeckCards;
       // Flip card mechanic powered by spring-physics library for bouncy, tactile transitions
       let lastFlipTimestamp = 0;
       function flipCard(options = {}) {
+        clearTimeout(window._bounceCleanTimer);
         isAnimating = false;
         isCardAnimating = false;
         const now = Date.now();
-        if (now - lastFlipTimestamp < 180) return;
+        if (now - lastFlipTimestamp < 260) return;
         lastFlipTimestamp = now;
 
         isFlipped = !isFlipped;
-        if (isFlipped && cards && cards[currentIndex]) {
+        const targetFaceFlipped = isFlipped;
+        if (cardWrapper) {
+          cardWrapper.classList.remove("is-dragging", "slide-in-right", "slide-in-left", "slide-out-left", "slide-out-right");
+          cardWrapper.style.removeProperty("transform");
+        }
+        if (targetFaceFlipped && cards && cards[currentIndex]) {
           adjustBackContentSpace(cards[currentIndex]);
           if (typeof window.recordDailyStudyActivity === "function") {
             const flipKey = typeof getCardLearnedKey === "function"
@@ -13959,12 +14009,12 @@ var tier2501DeckCards = split8DeckCards;
           }
         }
         if (typeof cardAudio !== "undefined" && cardAudio.playCardFlip) {
-          cardAudio.playCardFlip(!isFlipped);
+          cardAudio.playCardFlip(!targetFaceFlipped);
         }
 
         // Tactile Spring-Physics Rotation with bouncy overshoot and scale lift
         if (window.cardSpring && typeof window.cardSpring.flip === "function") {
-          window.cardSpring.flip(cardWrapper, isFlipped, {
+          window.cardSpring.flip(cardWrapper, targetFaceFlipped, {
             stiffness: 310,
             damping: 19,
             mass: 0.78,
@@ -13972,26 +14022,19 @@ var tier2501DeckCards = split8DeckCards;
             velocity: options.velocity || 0,
             tiltX: options.tiltX || 0,
             onMidpoint: () => {
-              if (isFlipped) {
-                cardWrapper.classList.add("flipped");
-              } else {
-                cardWrapper.classList.remove("flipped");
-              }
+              if (cardWrapper) cardWrapper.classList.toggle("flipped", targetFaceFlipped);
             },
             onComplete: () => {
-              if (isFlipped) {
-                cardWrapper.classList.add("flipped");
-              } else {
-                cardWrapper.classList.remove("flipped");
+              if (cardWrapper) {
+                cardWrapper.classList.toggle("flipped", targetFaceFlipped);
+                cardWrapper.style.removeProperty("transform");
+                cardWrapper.style.transform = targetFaceFlipped ? "rotateY(180deg)" : "rotateY(0deg)";
               }
             }
           });
-        } else {
-          if (isFlipped) {
-            cardWrapper.classList.add("flipped");
-          } else {
-            cardWrapper.classList.remove("flipped");
-          }
+        } else if (cardWrapper) {
+          cardWrapper.classList.toggle("flipped", targetFaceFlipped);
+          cardWrapper.style.removeProperty("transform");
         }
 
         // Auto-Pronounce on Flip (Speaks native Spanish/Hindi when turned to back)
@@ -15023,25 +15066,19 @@ var tier2501DeckCards = split8DeckCards;
       let touchPressStartTime = 0;
       let longPressTimer = null;
       let touchHasMoved = false;
+      let touchStartedDragTransform = false;
       let lastTapTimestamp = 0;
       let lastTapCoords = { x: 0, y: 0 };
+      let lastTouchActivityTime = 0;
 
       swipeSurfaceEl.addEventListener("touchstart", (e) => {
+        lastTouchActivityTime = Date.now();
         if (isDeckReelOpen) return;
         if (isCardInteractiveBtn(e.target)) return;
         if (e.target && e.target.closest && e.target.closest("#card-delete-confirm-bar, #card-section-reset-bar")) return;
         if (typeof cardAudio !== "undefined" && cardAudio.unlock) cardAudio.unlock();
         clearTimeout(longPressTimer);
         clearTimeout(window._bounceCleanTimer);
-
-        if (window.cardSpring && typeof window.cardSpring.cancel === "function") {
-          window.cardSpring.cancel(cardWrapper);
-        }
-        if (isCardAnimating || isAnimating) {
-          clearTimeout(window._swipeResetTimer);
-          isCardAnimating = false;
-          isAnimating = false;
-        }
 
         const touch = e.touches[0];
         if (!touch) return;
@@ -15052,23 +15089,21 @@ var tier2501DeckCards = split8DeckCards;
         isSwiping = false;
         isDragging = true;
         touchHasMoved = false;
+        touchStartedDragTransform = false;
         velocitySamples = [{ x: touch.clientX, y: touch.clientY, time: performance.now() }];
-        cardWrapper.classList.add("is-dragging");
-        cardWrapper.classList.remove("slide-in-right", "slide-in-left", "slide-out-left", "slide-out-right", "spring-animating");
-        cardWrapper.style.transition = "none";
-        setCardTransform(isFlipped ? "rotateY(180deg)" : "rotateY(0deg)");
 
         longPressTimer = setTimeout(() => {
           if (isDragging && !touchHasMoved && !isSwiping && !isCardAnimating) {
             isDragging = false;
             cardWrapper.classList.remove("is-dragging");
-            resetCardToCurrentFace(true);
+            if (touchStartedDragTransform) resetCardToCurrentFace(true);
             openDeckReel(touchStartX);
           }
         }, 520);
       }, { passive: true });
 
       swipeSurfaceEl.addEventListener("touchmove", (e) => {
+        lastTouchActivityTime = Date.now();
         const touch = e.touches[0];
         if (!touch) return;
 
@@ -15087,13 +15122,27 @@ var tier2501DeckCards = split8DeckCards;
         velocitySamples.push({ x: touch.clientX, y: touch.clientY, time: performance.now() });
         if (velocitySamples.length > 6) velocitySamples.shift();
 
-        if (absX > 5 || absY > 5) {
+        if (absX > 6 || absY > 6) {
           touchHasMoved = true;
           clearTimeout(longPressTimer);
         }
 
-        // 1:1 real-time horizontal drag tracking (works on both front and back faces across all sections)
-        if (absX > 4 && absX >= absY * 0.7) {
+        // 1:1 real-time horizontal drag tracking (only engage drag transform once real horizontal swipe starts!)
+        if (absX > 14 && absX >= absY * 0.75) {
+          if (!touchStartedDragTransform) {
+            touchStartedDragTransform = true;
+            if (window.cardSpring && typeof window.cardSpring.cancel === "function") {
+              window.cardSpring.cancel(cardWrapper);
+            }
+            if (isCardAnimating || isAnimating) {
+              clearTimeout(window._swipeResetTimer);
+              isCardAnimating = false;
+              isAnimating = false;
+            }
+            cardWrapper.classList.add("is-dragging");
+            cardWrapper.classList.remove("slide-in-right", "slide-in-left", "slide-out-left", "slide-out-right", "spring-animating");
+            cardWrapper.style.transition = "none";
+          }
           isSwiping = true;
           const isAtStart = currentIndex <= 0;
           const isAtEnd = currentIndex >= cards.length - 1;
@@ -15108,19 +15157,24 @@ var tier2501DeckCards = split8DeckCards;
       }, { passive: true });
 
       function handleTouchEndOrCancel(e, isCancel = false) {
+        lastTouchActivityTime = Date.now();
         clearTimeout(longPressTimer);
         if (isDeckReelOpen) {
           isHoldReelScrubbing = false;
           isDragging = false;
           isSwiping = false;
+          touchStartedDragTransform = false;
           return;
         }
         if (!isDragging) return;
         isDragging = false;
         cardWrapper.classList.remove("is-dragging");
 
+        const hadDragged = touchStartedDragTransform;
+        touchStartedDragTransform = false;
+
         if (isCancel || !e.changedTouches || !e.changedTouches[0]) {
-          resetCardToCurrentFace(true);
+          if (hadDragged) resetCardToCurrentFace(true);
           isSwiping = false;
           return;
         }
@@ -15143,28 +15197,30 @@ var tier2501DeckCards = split8DeckCards;
         }
 
         if ((isSwiping && (Math.abs(diffX) > 14 || Math.abs(vX) > 0.14)) || (Math.abs(diffX) > 22 && Math.abs(diffX) > Math.abs(diffY) * 0.85)) {
-          suppressSyntheticClickUntil = Date.now() + 420;
+          suppressSyntheticClickUntil = Date.now() + 750;
+          suppressDblClickUntil = Date.now() + 750;
+          lastTapTimestamp = 0;
           executeKineticSwipe(diffX, vX);
-        } else if (dist < 18 && touchDuration < 520) {
+        } else if (dist < 32 && touchDuration < 600) {
           if (!isCardInteractiveBtn(e.target) && !isCardAudioOrInfoSurface(e.target)) {
-            suppressSyntheticClickUntil = Date.now() + 500;
+            suppressSyntheticClickUntil = Date.now() + 750;
+            suppressDblClickUntil = Date.now() + 750;
             const now = Date.now();
             const timeSinceLastTap = now - lastTapTimestamp;
             const tapDist = Math.hypot(touch.clientX - lastTapCoords.x, touch.clientY - lastTapCoords.y);
 
-            if (timeSinceLastTap > 30 && timeSinceLastTap < 420 && tapDist < 55) {
+            // Instagram-Reel-style double-tap: flips cleanly to the other face and STAYS fixed there!
+            if (timeSinceLastTap > 20 && timeSinceLastTap < 420 && tapDist < 80) {
               lastTapTimestamp = 0;
               flipCard();
               if (typeof playHapticTick === "function") playHapticTick(620, "triangle", 0.04);
             } else {
               lastTapTimestamp = now;
               lastTapCoords = { x: touch.clientX, y: touch.clientY };
-              resetCardToCurrentFace(true);
+              // Do NOT call resetCardToCurrentFace on single taps or minor wiggles!
             }
-          } else {
-            resetCardToCurrentFace(true);
           }
-        } else {
+        } else if (hadDragged) {
           resetCardToCurrentFace(true);
         }
         isSwiping = false;
@@ -15180,38 +15236,30 @@ var tier2501DeckCards = split8DeckCards;
       let mouseStartTime = 0;
       let mouseSamples = [];
       let mouseHasMoved = false;
+      let mouseStartedDragTransform = false;
       let lastMouseClickTime = 0;
       let lastMouseCoords = { x: 0, y: 0 };
 
       swipeSurfaceEl.addEventListener("mousedown", (e) => {
+        // Ignore synthetic compatibility mouse events emitted right after mobile touch!
+        if (Date.now() - lastTouchActivityTime < 750) return;
         if (isDeckReelOpen || isCardInteractiveBtn(e.target) || e.button !== 0) return;
         if (e.target && e.target.closest && e.target.closest("#card-delete-confirm-bar, #card-section-reset-bar")) return;
         clearTimeout(longPressTimer);
         clearTimeout(window._bounceCleanTimer);
-        if (window.cardSpring && typeof window.cardSpring.cancel === "function") {
-          window.cardSpring.cancel(cardWrapper);
-        }
-        if (isCardAnimating || isAnimating) {
-          clearTimeout(window._swipeResetTimer);
-          isCardAnimating = false;
-          isAnimating = false;
-        }
         isMouseDown = true;
         mouseHasMoved = false;
+        mouseStartedDragTransform = false;
         mouseStartX = e.clientX;
         mouseStartY = e.clientY;
         mouseStartTime = performance.now();
         mouseSamples = [{ x: e.clientX, y: e.clientY, time: performance.now() }];
-        cardWrapper.classList.add("is-dragging");
-        cardWrapper.classList.remove("slide-in-right", "slide-in-left", "slide-out-left", "slide-out-right", "spring-animating");
-        cardWrapper.style.transition = "none";
-        setCardTransform(isFlipped ? "rotateY(180deg)" : "rotateY(0deg)");
 
         longPressTimer = setTimeout(() => {
           if (isMouseDown && !mouseHasMoved && !isCardAnimating) {
             isMouseDown = false;
             cardWrapper.classList.remove("is-dragging");
-            resetCardToCurrentFace(true);
+            if (mouseStartedDragTransform) resetCardToCurrentFace(true);
             suppressSyntheticClickUntil = Date.now() + 450;
             openDeckReel(mouseStartX);
           }
@@ -15219,6 +15267,7 @@ var tier2501DeckCards = split8DeckCards;
       });
 
       window.addEventListener("mousemove", (e) => {
+        if (Date.now() - lastTouchActivityTime < 750) return;
         if (isDeckReelOpen && isHoldReelScrubbing && deckReelScroller) {
           const deltaX = e.clientX - holdReelStartX;
           deckReelScroller.scrollLeft = holdReelInitialScrollLeft - deltaX * 1.45;
@@ -15231,12 +15280,26 @@ var tier2501DeckCards = split8DeckCards;
         mouseSamples.push({ x: e.clientX, y: e.clientY, time: performance.now() });
         if (mouseSamples.length > 6) mouseSamples.shift();
 
-        if (Math.abs(diffX) > 5 || Math.abs(diffY) > 5) {
+        if (Math.abs(diffX) > 6 || Math.abs(diffY) > 6) {
           mouseHasMoved = true;
           clearTimeout(longPressTimer);
         }
 
-        if (Math.abs(diffX) > 4) {
+        if (Math.abs(diffX) > 6) {
+          if (!mouseStartedDragTransform) {
+            mouseStartedDragTransform = true;
+            if (window.cardSpring && typeof window.cardSpring.cancel === "function") {
+              window.cardSpring.cancel(cardWrapper);
+            }
+            if (isCardAnimating || isAnimating) {
+              clearTimeout(window._swipeResetTimer);
+              isCardAnimating = false;
+              isAnimating = false;
+            }
+            cardWrapper.classList.add("is-dragging");
+            cardWrapper.classList.remove("slide-in-right", "slide-in-left", "slide-out-left", "slide-out-right", "spring-animating");
+            cardWrapper.style.transition = "none";
+          }
           const isAtStart = currentIndex <= 0;
           const isAtEnd = currentIndex >= cards.length - 1;
           let effectiveX = diffX;
@@ -15250,17 +15313,20 @@ var tier2501DeckCards = split8DeckCards;
       });
 
       window.addEventListener("mouseup", (e) => {
+        if (Date.now() - lastTouchActivityTime < 750) return;
         clearTimeout(longPressTimer);
         if (isDeckReelOpen && isHoldReelScrubbing) {
           isHoldReelScrubbing = false;
           isMouseDown = false;
+          mouseStartedDragTransform = false;
           return;
         }
         if (!isMouseDown || isDeckReelOpen) return;
         isMouseDown = false;
         cardWrapper.classList.remove("is-dragging");
+        const hadMouseDragged = mouseStartedDragTransform;
+        mouseStartedDragTransform = false;
         const diffX = e.clientX - mouseStartX;
-        const diffY = e.clientY - mouseStartY;
 
         let vX = 0;
         if (mouseSamples.length >= 2) {
@@ -15273,17 +15339,18 @@ var tier2501DeckCards = split8DeckCards;
           vX = diffX / dt;
         }
 
-        if (Math.abs(diffX) > 16 || Math.abs(vX) > 0.16) {
-          suppressSyntheticClickUntil = Date.now() + 380;
+        if (hadMouseDragged && (Math.abs(diffX) > 16 || Math.abs(vX) > 0.16)) {
+          suppressSyntheticClickUntil = Date.now() + 450;
+          lastMouseClickTime = 0;
           executeKineticSwipe(diffX, vX);
-        } else {
+        } else if (hadMouseDragged) {
           resetCardToCurrentFace(true);
         }
       });
 
-      // Desktop double-tap / double-click to flip (2 clicks within 420ms; single click NEVER flips!)
+      // Desktop double-click to flip cleanly (Front <-> Back, stays fixed; single click NEVER flips!)
       cardWrapper.addEventListener("click", (e) => {
-        if (Date.now() < suppressSyntheticClickUntil) {
+        if (Date.now() - lastTouchActivityTime < 750 || Date.now() < suppressSyntheticClickUntil) {
           e.preventDefault();
           e.stopPropagation();
           return;
@@ -15296,23 +15363,9 @@ var tier2501DeckCards = split8DeckCards;
         const timeSinceLastClick = now - lastMouseClickTime;
         const clickDist = Math.hypot(e.clientX - lastMouseCoords.x, e.clientY - lastMouseCoords.y);
 
-        if (timeSinceLastClick > 30 && timeSinceLastClick < 420 && clickDist < 55) {
+        if (timeSinceLastClick > 20 && timeSinceLastClick < 380 && clickDist < 55) {
           lastMouseClickTime = 0;
-          if (isFlipped) {
-            isFlipped = false;
-            if (window.cardSpring && typeof window.cardSpring.flip === "function") {
-              window.cardSpring.flip(cardWrapper, false, {
-                onUpdate: () => {},
-                onComplete: () => { cardWrapper.classList.remove("flipped"); }
-              });
-            } else {
-              cardWrapper.classList.remove("flipped");
-              setCardTransform("rotateY(0deg)");
-            }
-            if (typeof cardAudio !== "undefined" && cardAudio.playCardFlip) {
-              cardAudio.playCardFlip(true);
-            }
-          }
+          flipCard();
           if (typeof playHapticTick === "function") playHapticTick(620, "triangle", 0.04);
         } else {
           lastMouseClickTime = now;
@@ -15320,31 +15373,10 @@ var tier2501DeckCards = split8DeckCards;
         }
       });
 
-      // Desktop native double-click (browser dblclick event fallback, throttled to prevent double flips)
+      // Prevent native dblclick from causing any double-toggle or text selection flash
       cardWrapper.addEventListener("dblclick", (e) => {
-        if (Date.now() < suppressDblClickUntil || Date.now() < suppressSyntheticClickUntil) {
-          e.preventDefault();
-          e.stopPropagation();
-          return;
-        }
-        if (isDeckReelOpen) return;
         if (isCardInteractiveBtn(e.target) || isCardAudioOrInfoSurface(e.target)) return;
-        const now = Date.now();
-        if (now - lastFlipTimestamp > 280) {
-          lastMouseClickTime = 0;
-          if (isFlipped) {
-            isFlipped = false;
-            if (window.cardSpring && typeof window.cardSpring.flip === "function") {
-              window.cardSpring.flip(cardWrapper, false, {
-                onUpdate: () => {},
-                onComplete: () => { cardWrapper.classList.remove("flipped"); }
-              });
-            } else {
-              cardWrapper.classList.remove("flipped");
-              setCardTransform("rotateY(0deg)");
-            }
-          }
-        }
+        e.preventDefault();
       });
 
       // Prevent native browser long-press image context menu on touch devices

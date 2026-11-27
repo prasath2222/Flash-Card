@@ -48,19 +48,22 @@ export class CardSpringPhysics {
         onComplete
       } = options;
 
+      const wasFlipping = this.isFlipping;
       // Cancel any ongoing spring animation to allow natural interruption/reversal
       this.cancelCurrentAnimation();
 
       this.isFlipping = true;
       const targetAngle = targetFlipped ? 180 : 0;
-      const startAngle = this.currentAngle;
+      const startAngle = wasFlipping ? this.currentAngle : (targetFlipped ? 0 : 180);
+      this.currentAngle = startAngle;
       const diff = targetAngle - startAngle;
 
       let midpointTriggered = false;
 
-      // Disable any interfering CSS transition during spring simulation
+      // Clear any prior !important inline transform and disable CSS transitions during spring simulation
       cardElement.classList.add("spring-animating");
       cardElement.style.transition = "none";
+      cardElement.style.removeProperty("transform");
       cardElement.style.willChange = "transform";
 
       // Calculate analytical damped harmonic spring parameters
