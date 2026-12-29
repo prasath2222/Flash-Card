@@ -1,4 +1,4 @@
-const CACHE_NAME = 'stellar-flashcards-v6';
+const CACHE_NAME = 'stellar-flashcards-v8';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
