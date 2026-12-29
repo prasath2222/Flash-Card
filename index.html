@@ -13154,14 +13154,16 @@ var tier2501DeckCards = split8DeckCards;
 
       function cleanSpeechWord(rawText) {
         if (!rawText) return "";
-        return String(rawText)
+        const cleaned = String(rawText)
           .replace(/<[^>]*>/g, " ")
           .replace(/\s*[\/|]\s*/g, ", ")
           .split(";")[0]
           .split("(")[0]
           .split("—")[0]
           .replace(/[\[\]\{\}\"\"]/g, "")
+          .replace(/\s+/g, " ")
           .trim();
+        return cleaned === "—" || cleaned === "-" ? "" : cleaned;
       }
 
       // Speaks in 100% authentic native language accent, slowly and clearly
@@ -13250,7 +13252,7 @@ var tier2501DeckCards = split8DeckCards;
           const audio = new Audio();
           audio.src = ttsUrl;
           audio.volume = typeof prefs.voiceVolume === "number" ? Math.max(0.2, Math.min(1, prefs.voiceVolume)) : 1.0;
-          audio.playbackRate = typeof prefs.voiceRate === "number" ? Math.max(0.65, Math.min(1.25, prefs.voiceRate)) : 0.88;
+          audio.playbackRate = typeof prefs.voiceRate === "number" ? Math.max(0.65, Math.min(1.25, prefs.voiceRate)) : 1.0;
           currentActiveAudio = audio;
 
           audio.onended = onCycleFinished;
@@ -13300,17 +13302,22 @@ var tier2501DeckCards = split8DeckCards;
 
         const utterance = new SpeechSynthesisUtterance(cleanWord);
         utterance.volume = 1.0;
-        utterance.rate = 0.82;
+        utterance.rate = 0.92;
         utterance.pitch = 1.0;
 
         let matchingVoice = null;
         if (isEs) {
-          utterance.lang = "es-ES";
-          matchingVoice = voices.find(v => {
-            const vLang = (v.lang || "").toLowerCase().replace("_", "-");
-            const vName = (v.name || "").toLowerCase();
-            return vLang.startsWith("es") || vName.includes("spanish") || vName.includes("español");
-          });
+          utterance.lang = "es-US";
+          matchingVoice =
+            voices.find(v => {
+              const vLang = (v.lang || "").toLowerCase().replace("_", "-");
+              return vLang === "es-us" || vLang === "es-mx" || vLang === "es-419";
+            }) ||
+            voices.find(v => {
+              const vLang = (v.lang || "").toLowerCase().replace("_", "-");
+              const vName = (v.name || "").toLowerCase();
+              return vLang.startsWith("es") || vName.includes("spanish") || vName.includes("español");
+            });
           // STRICT RULE: If no Spanish native voice is installed on device, NEVER fall back to English!
           if (!matchingVoice) {
             if (onFinish) onFinish();
@@ -13347,60 +13354,283 @@ var tier2501DeckCards = split8DeckCards;
       }
 
       // =========================================================================
-      // NATIVE VOICE TRANSCRIBER (SPEECH-TO-TEXT FOR SPANISH & HINDI ONLY)
-      // Strictly transcribes native speaking directly into card edit fields
-      // No transcribe for Tamil or shortcut memory fields
+      // CLEAR, MODERN VOICE TRANSCRIBER (ENGLISH, SPANISH & HINDI)
+      // Uses live Web Speech API + automatic Gemini 3.5 Transcribe (/api/transcribe)
+      // fallback via MediaRecorder when Web Speech API is unavailable
       // =========================================================================
       let activeSpeechRecognition = null;
+      let activeMediaRecorder = null;
       let activeTranscribeTarget = null;
       let activeSpeechSilenceTimer = null;
 
+      function transliterateDevanagariToModernRoman(str) {
+        if (!str || !/[\u0900-\u097F]/.test(str)) return str;
+        const commonWords = {
+          "मैं": "main", "मेरा": "mera", "मेरी": "meri", "मेरे": "mere",
+          "मुझे": "mujhe", "मुझको": "mujhko", "हम": "hum", "हमें": "humein",
+          "हमारा": "hamara", "हमारी": "hamari", "हमारे": "hamare",
+          "तुम": "tum", "तुम्हारा": "tumhara", "तुम्हारी": "tumhari", "तुम्हारे": "tumhare",
+          "आप": "aap", "आपका": "aapka", "आपकी": "aapki", "आपके": "aapke",
+          "यह": "yeh", "ये": "ye", "वह": "woh", "वो": "woh",
+          "वे": "woh", "उसका": "uska", "उसकी": "uski", "उसके": "uske",
+          "उनका": "unka", "उनकी": "unki", "उनके": "unke",
+          "उसे": "use", "उसको": "usko", "उन्हें": "unhe", "उनको": "unko",
+          "इसका": "iska", "इसकी": "iski", "इसके": "iske",
+          "है": "hai", "हैं": "hain", "हूँ": "hoon", "हूं": "hoon",
+          "था": "tha", "थी": "thi", "थे": "the", "थीं": "thin",
+          "नहीं": "nahi", "नही": "nahi", "हाँ": "haan", "हां": "haan",
+          "और": "aur", "या": "ya", "पर": "par", "में": "mein", "से": "se", "को": "ko",
+          "क्या": "kya", "क्यों": "kyun", "क्यूं": "kyun", "क्यूंकि": "kyunki", "क्योंकि": "kyunki",
+          "कहाँ": "kahan", "कहां": "kahan", "कब": "kab", "कौन": "kaun", "कैसे": "kaise",
+          "यहाँ": "yahan", "यहां": "yahan", "वहाँ": "wahan", "वहां": "wahan",
+          "बहुत": "bohot", "ज़्यादा": "zyaada", "ज्यादा": "zyaada",
+          "कुछ": "kuch", "कोई": "koi", "सब": "sab", "कम": "kam",
+          "अच्छा": "accha", "अच्छी": "acchhi", "अच्छे": "achhe",
+          "चाहिए": "chahiye", "सकता": "sakta", "सकती": "sakti", "सकते": "sakte",
+          "करना": "karna", "करता": "karta", "करती": "karti", "करते": "karte",
+          "जाना": "jaana", "आना": "aana", "होना": "hona", "रहना": "rehna",
+          "लेना": "lena", "देना": "dena", "देखना": "dekhna", "सुनना": "sunna",
+          "बोलना": "bolna", "कहना": "kehna", "पढ़ना": "padhna", "लिखना": "likhna",
+          "आज": "aaj", "कल": "kal", "अभी": "abhi", "अब": "ab", "फिर": "fir",
+          "किये": "kiye", "किया": "kiya", "गया": "gaya", "गई": "gayi", "गये": "gaye"
+        };
+
+        const indep = {
+          "अ": "a", "आ": "aa", "इ": "i", "ई": "ee", "उ": "u", "ऊ": "oo",
+          "ऋ": "ri", "ए": "e", "ऐ": "ai", "ओ": "o", "औ": "au"
+        };
+        const matras = {
+          "ा": "aa", "ि": "i", "ी": "ee", "ु": "u", "ू": "oo",
+          "ृ": "ri", "े": "e", "ै": "ai", "ो": "o", "ौ": "au"
+        };
+        const cons = {
+          "क": "k", "ख": "kh", "ग": "g", "घ": "gh", "ङ": "ng",
+          "च": "ch", "छ": "chh", "ज": "j", "झ": "jh", "ञ": "ny",
+          "ट": "t", "ठ": "th", "ड": "d", "ढ": "dh", "ण": "n",
+          "त": "t", "थ": "th", "द": "d", "ध": "dh", "न": "n",
+          "प": "p", "फ": "ph", "ब": "b", "भ": "bh", "म": "m",
+          "य": "y", "र": "r", "ल": "l", "व": "w",
+          "श": "sh", "ष": "sh", "स": "s", "ह": "h"
+        };
+        const nuktaCons = {
+          "क": "q", "ख": "kh", "ग": "gh", "ज": "z", "ड": "d", "ढ": "dh", "फ": "f"
+        };
+
+        const translitWord = (rawWord) => {
+          const cleanMatch = rawWord.match(/^([^\u0900-\u097F]*)([\u0900-\u097F]+)([^\u0900-\u097F]*)$/);
+          if (!cleanMatch) return rawWord;
+          const [, lead, word, trail] = cleanMatch;
+          if (commonWords[word]) return lead + commonWords[word] + trail;
+
+          let out = "";
+          for (let idx = 0; idx < word.length; idx++) {
+            const ch = word[idx];
+            let next = word[idx + 1] || "";
+            if (cons[ch]) {
+              let romanC = cons[ch];
+              if (next === "़" && nuktaCons[ch]) {
+                romanC = nuktaCons[ch];
+                idx++;
+                next = word[idx + 1] || "";
+              }
+              out += romanC;
+              if (next === "्") {
+                idx++;
+              } else if (matras[next]) {
+                out += matras[next];
+                idx++;
+              } else if (next === "ं" || next === "ँ") {
+                out += idx + 2 < word.length ? "an" : "n";
+                idx++;
+              } else if (next && /[\u0900-\u097F]/.test(next)) {
+                out += "a";
+              }
+            } else if (indep[ch]) {
+              out += indep[ch];
+            } else if (matras[ch]) {
+              out += matras[ch];
+            } else if (ch === "ं" || ch === "ँ") {
+              out += "n";
+            } else if (ch === "ः") {
+              out += "h";
+            } else if (ch !== "्" && ch !== "़") {
+              out += ch;
+            }
+          }
+          return lead + out + trail;
+        };
+
+        return str.split(/(\s+)/).map(translitWord).join("").replace(/\s+/g, " ").trim();
+      }
+
+      function applyTranscribedOutput(targetElOrInput, text) {
+        if (!text) return;
+        if (targetElOrInput.tagName === "INPUT" || targetElOrInput.tagName === "TEXTAREA") {
+          targetElOrInput.value = text;
+          targetElOrInput.dispatchEvent(new Event("input", { bubbles: true }));
+        } else {
+          targetElOrInput.textContent = text;
+          targetElOrInput.style.fontStyle = "normal";
+          targetElOrInput.style.color = "#f8fafc";
+        }
+      }
+
       function setupNativeSpeechTranscription() {
         const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const btnTranscribeEn = document.getElementById("btn-transcribe-en");
         const btnTranscribeEs = document.getElementById("btn-transcribe-es");
         const btnTranscribeHi = document.getElementById("btn-transcribe-hi");
 
         // Settings Modal Live Transcription Tester Elements
         const testBtnMic = document.getElementById("btn-transcribe-test-mic");
+        const testLangEn = document.getElementById("btn-transcribe-test-lang-en");
         const testLangEs = document.getElementById("btn-transcribe-test-lang-es");
         const testLangHi = document.getElementById("btn-transcribe-test-lang-hi");
         const testClear = document.getElementById("btn-transcribe-test-clear");
         const testResult = document.getElementById("transcribe-test-result");
         const testStatus = document.getElementById("transcribe-test-status");
 
-        let activeTestLang = "es-ES";
-        if (testLangEs && testLangHi) {
-          testLangEs.addEventListener("click", () => {
-            testLangEs.classList.add("active");
-            testLangHi.classList.remove("active");
-            activeTestLang = "es-ES";
+        let activeTestLang = "es-US";
+        const langButtons = [
+          { el: testLangEn, code: "en-US" },
+          { el: testLangEs, code: "es-US" },
+          { el: testLangHi, code: "hi-IN" }
+        ];
+        langButtons.forEach(({ el, code }) => {
+          if (!el) return;
+          el.addEventListener("click", () => {
+            langButtons.forEach((b) => { if (b.el) b.el.classList.remove("active"); });
+            el.classList.add("active");
+            activeTestLang = code;
           });
-          testLangHi.addEventListener("click", () => {
-            testLangHi.classList.add("active");
-            testLangEs.classList.remove("active");
-            activeTestLang = "hi-IN";
-          });
-        }
+        });
+
         if (testClear && testResult) {
           testClear.addEventListener("click", () => {
-            testResult.textContent = "(Recognized Spanish/Hindi speech will appear here in real-time)";
+            testResult.textContent = "(Spoken words will appear here in real-time)";
             testResult.style.fontStyle = "italic";
             testResult.style.color = "#8496a0";
+            if (testStatus) {
+              testStatus.textContent = "Ready to transcribe";
+              testStatus.style.color = "#38bdf8";
+            }
           });
         }
 
-        if (!SpeechRec) {
-          const markUnsupported = (btn) => {
-            if (btn) {
-              btn.style.opacity = "0.5";
-              btn.title = "Voice transcription requires Web Speech API support";
+        function stopActiveMediaRecorder() {
+          if (activeMediaRecorder && activeMediaRecorder.state !== "inactive") {
+            try { activeMediaRecorder.stop(); } catch (e) {}
+          }
+          activeMediaRecorder = null;
+        }
+
+        async function startServerTranscriptionRecording(btn, targetElOrInput, nativeLang, langLabel, isTestArea = false) {
+          if (activeMediaRecorder && activeTranscribeTarget === targetElOrInput) {
+            stopActiveMediaRecorder();
+            return;
+          }
+          stopActiveMediaRecorder();
+
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+            if (typeof showToast === "function") showToast("Microphone recording is not supported on this browser");
+            if (testStatus && isTestArea) {
+              testStatus.textContent = "Microphone unavailable on browser";
+              testStatus.style.color = "#f59e0b";
             }
-          };
-          markUnsupported(btnTranscribeEs);
-          markUnsupported(btnTranscribeHi);
-          markUnsupported(testBtnMic);
-          if (testStatus) testStatus.textContent = "Web Speech API not supported on browser";
-          return;
+            return;
+          }
+
+          const originalBtnHtml = btn.innerHTML;
+          try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            const preferredMime = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+              ? "audio/webm;codecs=opus"
+              : MediaRecorder.isTypeSupported("audio/webm")
+              ? "audio/webm"
+              : MediaRecorder.isTypeSupported("audio/mp4")
+              ? "audio/mp4"
+              : "";
+            const recorder = preferredMime ? new MediaRecorder(stream, { mimeType: preferredMime }) : new MediaRecorder(stream);
+            const chunks = [];
+
+            activeMediaRecorder = recorder;
+            activeTranscribeTarget = targetElOrInput;
+
+            btn.innerHTML = `<span style="display:inline-block;animation: pulse 1s infinite;">🔴</span> <span>Stop (${langLabel})</span>`;
+            btn.style.background = "rgba(239, 68, 68, 0.25)";
+            btn.style.borderColor = "#ef4444";
+            if (testStatus && isTestArea) {
+              testStatus.textContent = `Recording ${langLabel}... tap again to transcribe`;
+              testStatus.style.color = "#ef4444";
+            }
+
+            recorder.ondataavailable = (ev) => {
+              if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+            };
+
+            recorder.onstop = async () => {
+              stream.getTracks().forEach((t) => { try { t.stop(); } catch (e) {} });
+              activeMediaRecorder = null;
+              activeTranscribeTarget = null;
+              btn.innerHTML = `<span>⏳</span> <span>Transcribing...</span>`;
+              if (testStatus && isTestArea) {
+                testStatus.textContent = "Transcribing clearly...";
+                testStatus.style.color = "#38bdf8";
+              }
+              try {
+                const mimeType = recorder.mimeType || preferredMime || "audio/webm";
+                const blob = new Blob(chunks, { type: mimeType });
+                const base64 = await new Promise((resolve, reject) => {
+                  const reader = new FileReader();
+                  reader.onloadend = () => resolve(String(reader.result || ""));
+                  reader.onerror = reject;
+                  reader.readAsDataURL(blob);
+                });
+                const shortLang = nativeLang.startsWith("es") ? "es" : nativeLang.startsWith("hi") ? "hi" : "en";
+                const resp = await fetch("/api/transcribe", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ audioBase64: base64, mimeType, lang: shortLang })
+                });
+                const data = await resp.json();
+                if (!resp.ok || !data.ok) {
+                  throw new Error(data.error || "Transcription failed");
+                }
+                const cleaned = String(data.text || "").trim();
+                if (cleaned) {
+                  applyTranscribedOutput(targetElOrInput, cleaned);
+                  if (testStatus && isTestArea) {
+                    testStatus.textContent = "Transcribed clearly";
+                    testStatus.style.color = "#58cc02";
+                  }
+                } else if (testStatus && isTestArea) {
+                  testStatus.textContent = "No speech detected — try again";
+                  testStatus.style.color = "#f59e0b";
+                }
+              } catch (err) {
+                if (typeof showToast === "function") showToast(err?.message || "Could not transcribe audio");
+                if (testStatus && isTestArea) {
+                  testStatus.textContent = err?.message || "Transcription failed";
+                  testStatus.style.color = "#f59e0b";
+                }
+              } finally {
+                btn.innerHTML = originalBtnHtml;
+                btn.style.background = "";
+                btn.style.borderColor = "";
+              }
+            };
+
+            recorder.start();
+          } catch (err) {
+            btn.innerHTML = originalBtnHtml;
+            btn.style.background = "";
+            btn.style.borderColor = "";
+            if (typeof showToast === "function") showToast("Microphone access needed for transcription");
+            if (testStatus && isTestArea) {
+              testStatus.textContent = "Mic permission denied";
+              testStatus.style.color = "#f59e0b";
+            }
+          }
         }
 
         function toggleRecognition(btn, targetElOrInput, nativeLang, langLabel, isTestArea = false) {
@@ -13410,34 +13640,42 @@ var tier2501DeckCards = split8DeckCards;
           }
 
           if (activeSpeechRecognition && activeTranscribeTarget === targetElOrInput) {
-            try { activeSpeechRecognition.stop(); } catch(e) {}
+            try { activeSpeechRecognition.stop(); } catch (e) {}
+            return;
+          }
+          if (activeMediaRecorder && activeTranscribeTarget === targetElOrInput) {
+            stopActiveMediaRecorder();
             return;
           }
           if (activeSpeechRecognition) {
-            try { activeSpeechRecognition.stop(); } catch(e) {}
+            try { activeSpeechRecognition.stop(); } catch (e) {}
+          }
+
+          if (!SpeechRec) {
+            startServerTranscriptionRecording(btn, targetElOrInput, nativeLang, langLabel, isTestArea);
+            return;
           }
 
           try {
             const recognition = new SpeechRec();
-            // Strictly native speaking (never English!)
-            recognition.lang = nativeLang; // 'es-ES' for Spanish, 'hi-IN' for Hindi
-            
+            recognition.lang = nativeLang;
+
             const prefs = (typeof window !== "undefined" && window.audioPrefs) || (typeof audioPrefs !== "undefined" ? audioPrefs : {});
             const isContinuous = prefs.transcribeContinuous !== false;
-            const silenceDelay = typeof prefs.transcribeSilenceDelay === "number" ? Math.max(600, prefs.transcribeSilenceDelay) : 1500;
-            
+            const silenceDelay = typeof prefs.transcribeSilenceDelay === "number" ? Math.max(700, prefs.transcribeSilenceDelay) : 1600;
+
             recognition.continuous = isContinuous;
             recognition.interimResults = true;
             recognition.maxAlternatives = 1;
 
+            let accumulatedFinal = "";
             const originalBtnHtml = btn.innerHTML;
             btn.innerHTML = `<span style="display:inline-block;animation: pulse 1s infinite;">🔴</span> <span>Listening (${langLabel})...</span>`;
             btn.style.background = "rgba(239, 68, 68, 0.25)";
             btn.style.borderColor = "#ef4444";
             if (testStatus && isTestArea) {
-              testStatus.textContent = `Listening in ${nativeLang}...`;
+              testStatus.textContent = `Listening in ${langLabel}...`;
               testStatus.style.color = "#ef4444";
-              testStatus.style.borderColor = "rgba(239, 68, 68, 0.4)";
             }
 
             activeSpeechRecognition = recognition;
@@ -13445,82 +13683,26 @@ var tier2501DeckCards = split8DeckCards;
 
             recognition.onresult = (event) => {
               let interimTranscript = "";
-              let finalTranscript = "";
               for (let i = event.resultIndex; i < event.results.length; ++i) {
+                const seg = String(event.results[i][0]?.transcript || "").trim();
+                if (!seg) continue;
                 if (event.results[i].isFinal) {
-                  finalTranscript += event.results[i][0].transcript;
+                  accumulatedFinal = (accumulatedFinal + " " + seg).trim();
                 } else {
-                  interimTranscript += event.results[i][0].transcript;
+                  interimTranscript = (interimTranscript + " " + seg).trim();
                 }
               }
-              const rawSpokenText = (finalTranscript || interimTranscript).trim();
-              const transliterateDevanagariToRoman = (str) => {
-                if (!str || !/[\u0900-\u097F]/.test(str)) return str;
-                const indep = {
-                  "अ": "a", "आ": "aa", "इ": "i", "ई": "ee", "उ": "u", "ऊ": "oo",
-                  "ऋ": "ri", "ए": "e", "ऐ": "ai", "ओ": "o", "औ": "au"
-                };
-                const matras = {
-                  "ा": "aa", "ि": "i", "ी": "ee", "ु": "u", "ू": "oo",
-                  "ृ": "ri", "े": "e", "ै": "ai", "ो": "o", "ौ": "au"
-                };
-                const cons = {
-                  "क": "k", "ख": "kh", "ग": "g", "घ": "gh", "ङ": "ng",
-                  "च": "ch", "छ": "chh", "ज": "j", "झ": "jh", "ञ": "ny",
-                  "ट": "t", "ठ": "th", "ड": "d", "ढ": "dh", "ण": "n",
-                  "त": "t", "थ": "th", "द": "d", "ध": "dh", "न": "n",
-                  "प": "p", "फ": "ph", "ब": "b", "भ": "bh", "म": "m",
-                  "य": "y", "र": "r", "ल": "l", "व": "v",
-                  "श": "sh", "ष": "sh", "स": "s", "ह": "h",
-                  "क़": "q", "ख़": "kh", "ग़": "gh", "ज़": "z", "ड़": "d", "ढ़": "dh", "फ़": "f"
-                };
-                let out = "";
-                for (let idx = 0; idx < str.length; idx++) {
-                  const ch = str[idx];
-                  const next = str[idx + 1] || "";
-                  if (cons[ch]) {
-                    out += cons[ch];
-                    if (next === "्") {
-                      idx++;
-                    } else if (matras[next]) {
-                      out += matras[next];
-                      idx++;
-                    } else if (next && /[\u0900-\u097F]/.test(next)) {
-                      out += "a";
-                    }
-                  } else if (indep[ch]) {
-                    out += indep[ch];
-                  } else if (matras[ch]) {
-                    out += matras[ch];
-                  } else if (ch === "ं" || ch === "ँ") {
-                    out += "n";
-                  } else if (ch === "ः") {
-                    out += "h";
-                  } else if (ch !== "्" && ch !== "़") {
-                    out += ch;
-                  }
-                }
-                return out.replace(/\s+/g, " ").trim();
-              };
+              const rawSpokenText = (accumulatedFinal + (interimTranscript ? " " + interimTranscript : "")).trim();
               const spokenText = nativeLang === "hi-IN"
-                ? transliterateDevanagariToRoman(rawSpokenText)
+                ? transliterateDevanagariToModernRoman(rawSpokenText)
                 : rawSpokenText;
               if (spokenText) {
-                if (targetElOrInput.tagName === "INPUT" || targetElOrInput.tagName === "TEXTAREA") {
-                  targetElOrInput.value = spokenText;
-                } else {
-                  targetElOrInput.textContent = spokenText;
-                  targetElOrInput.style.fontStyle = "normal";
-                  targetElOrInput.style.color = "#f8fafc";
-                }
+                applyTranscribedOutput(targetElOrInput, spokenText);
               }
 
-              // Silence Inactivity Auto-Commit Timer:
               if (activeSpeechSilenceTimer) clearTimeout(activeSpeechSilenceTimer);
               activeSpeechSilenceTimer = setTimeout(() => {
-                try {
-                  recognition.stop();
-                } catch(e) {}
+                try { recognition.stop(); } catch (e) {}
               }, silenceDelay);
             };
 
@@ -13528,12 +13710,15 @@ var tier2501DeckCards = split8DeckCards;
               console.warn("Speech recognition notice:", event.error);
               if (event.error === "not-allowed") {
                 if (typeof showToast === "function") {
-                  showToast("Microphone access needed for native transcription");
+                  showToast("Microphone access needed for transcription");
                 }
                 if (testStatus && isTestArea) {
                   testStatus.textContent = "Mic permission denied";
                   testStatus.style.color = "#f59e0b";
                 }
+              } else if (event.error === "service-not-allowed" || event.error === "network") {
+                try { recognition.stop(); } catch (e) {}
+                startServerTranscriptionRecording(btn, targetElOrInput, nativeLang, langLabel, isTestArea);
               }
             };
 
@@ -13545,10 +13730,9 @@ var tier2501DeckCards = split8DeckCards;
               btn.innerHTML = originalBtnHtml;
               btn.style.background = "";
               btn.style.borderColor = "";
-              if (testStatus && isTestArea) {
-                testStatus.textContent = "Committed & Ready";
+              if (testStatus && isTestArea && testStatus.textContent && testStatus.textContent.startsWith("Listening")) {
+                testStatus.textContent = "Ready — transcribed cleanly";
                 testStatus.style.color = "#58cc02";
-                testStatus.style.borderColor = "rgba(88, 204, 2, 0.4)";
               }
               if (activeSpeechRecognition === recognition) {
                 activeSpeechRecognition = null;
@@ -13557,9 +13741,18 @@ var tier2501DeckCards = split8DeckCards;
             };
 
             recognition.start();
-          } catch(err) {
-            console.warn("Speech recognition initialization notice:", err);
+          } catch (err) {
+            startServerTranscriptionRecording(btn, targetElOrInput, nativeLang, langLabel, isTestArea);
           }
+        }
+
+        if (btnTranscribeEn) {
+          btnTranscribeEn.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const target = document.getElementById("edit-input-word");
+            if (target) toggleRecognition(btnTranscribeEn, target, "en-US", "English");
+          });
         }
 
         if (btnTranscribeEs) {
@@ -13567,7 +13760,7 @@ var tier2501DeckCards = split8DeckCards;
             e.preventDefault();
             e.stopPropagation();
             const target = document.getElementById("edit-input-es");
-            if (target) toggleRecognition(btnTranscribeEs, target, "es-ES", "Español");
+            if (target) toggleRecognition(btnTranscribeEs, target, "es-US", "Español");
           });
         }
 
@@ -13584,7 +13777,7 @@ var tier2501DeckCards = split8DeckCards;
           testBtnMic.addEventListener("click", (e) => {
             e.preventDefault();
             e.stopPropagation();
-            const label = activeTestLang === "es-ES" ? "Español" : "हिन्दी";
+            const label = activeTestLang === "en-US" ? "English" : activeTestLang === "es-US" ? "Español" : "हिन्दी";
             toggleRecognition(testBtnMic, testResult, activeTestLang, label, true);
           });
         }
@@ -16189,14 +16382,15 @@ var tier2501DeckCards = split8DeckCards;
 
       function cleanTextForSpeech(rawText) {
         let s = String(rawText || "").trim();
-        // Remove "1. Label:" .. "4. Label:" prefix
+        // Remove "1. Label:" .. "4. Label:" prefix without greedily stripping later senses
         s = s.replace(/^\d+\.\s*/, "");
-        s = s.replace(/^.+:\s*/, "");
+        s = s.replace(/^[^:|/]+:\s*/, "");
         // Remove parenthetical notes like (spoken), (formal: ...), (or ...), (same meaning)
         s = s.replace(/\([^()]*\)/g, " ");
         // Replace "/" or "|" with a short natural pause comma
         s = s.replace(/\s*[\/|]\s*/g, ", ");
-        return s.replace(/\s+/g, " ").trim();
+        s = s.replace(/\s+/g, " ").trim();
+        return s === "—" || s === "-" ? "" : s;
       }
 
       function parseCardSenses(card) {
@@ -16453,8 +16647,12 @@ var tier2501DeckCards = split8DeckCards;
         const card = cards[currentIndex];
         if (card) {
           const rawHi = (window._activeCardSenseData && (window._activeCardSenseData.hiDevanagari || window._activeCardSenseData.hi)) ? (window._activeCardSenseData.hiDevanagari || window._activeCardSenseData.hi) : (card.hiDevanagari || (card.trans && card.trans.hi) || "");
-          const hiToSpeak = cleanTextForSpeech(rawHi) || card.hiDevanagari || (card.trans && card.trans.hi) || "";
-          playNativeSpeech(hiToSpeak, "hi", cardHiTile, "speaking-hi");
+          const cleanedHi = cleanTextForSpeech(rawHi);
+          const fallbackHi = card.hiDevanagari && card.hiDevanagari !== "—" ? card.hiDevanagari : "";
+          const hiToSpeak = cleanedHi || fallbackHi;
+          if (hiToSpeak) {
+            playNativeSpeech(hiToSpeak, "hi", cardHiTile, "speaking-hi");
+          }
         }
       }
 
